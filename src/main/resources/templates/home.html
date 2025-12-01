@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="https://www.thymeleaf.org/">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #e3f2fd, #bbdefb);
+            color: #333;
+        }
+
+        .global {
+            width: 100%;
+            min-height: 100vh;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 40px;
+            justify-content: center;
+            align-items: flex-start;
+            gap: 40px;
+        }
+
+        /* ------- Formulaire ------- */
+        .one {
+            background-color: #fff;
+            width: 350px;
+            padding: 30px 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.2s ease;
+        }
+
+        .one:hover {
+            transform: translateY(-3px);
+        }
+
+        .one h2 {
+            text-align: center;
+            color: #1976d2;
+            font-size: 26px;
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            font-size: 15px;
+        }
+
+        input[type="text"]:focus {
+            border-color: #1976d2;
+            box-shadow: 0 0 5px rgba(25, 118, 210, 0.3);
+            outline: none;
+        }
+
+        input[type="submit"] {
+            background-color: #1976d2;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #0d47a1;
+        }
+
+        /* ------- Tableau ------- */
+        .two {
+            flex: 1;
+            max-width: 800px;
+            background-color: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background-color: #1976d2;
+            color: white;
+            text-align: left;
+            padding: 12px;
+            font-size: 16px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background-color: #f1f1f1;
+        }
+
+        tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+
+        @media (max-width: 900px) {
+            .global {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .two {
+                width: 100%;
+                max-width: 95%;
+            }
+        }
+
+        .chercher {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+
+        .chercher input {
+            width: 300px;
+        }
+
+        /*ul {*/
+        /*    list-style: none;*/
+        /*    display: flex;*/
+        /*    gap: 10px;*/
+        /*}*/
+
+        /*ul li {*/
+        /*    border: 1px solid black;*/
+        /*    padding: 2px;*/
+        /*}*/
+
+        /*ul li a {*/
+        /*    text-decoration: none;*/
+        /*}*/
+    </style>
+</head>
+<body>
+<div class="chercher">
+    <form action="chercher" method="post">
+        <label>Chercher : </label>
+        <input type="text" name="name" id="chercher" >
+        <input type="submit" value="chercher" >
+    </form>
+    <a href="/" >show ALL</a>
+</div>
+<div class="global">
+    <!-- FORMULAIRE -->
+
+    <div class="one">
+        <h2>Add Task</h2>
+        <form th:action="@{/addTask}" method="POST">
+            <label for="name">Name:</label>
+            <input type="text" name="name" id="name" required>
+
+            <label for="description">Description:</label>
+            <input type="text" name="description" id="description" required>
+
+            <input type="submit" value="Add Task">
+        </form>
+    </div>
+
+    <!-- TABLEAU -->
+    <div class="two">
+        <table>
+            <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="task : ${allTasks}">
+                <td th:text="${task.id}"></td>
+                <td th:text="${task.name}"></td>
+                <td th:text="${task.description}"></td>
+               <td>
+                   <a th:href="@{/deleteTask(id=${task.id})}"
+                      class="delete-btn">🗑 Delete</a>
+               </td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+                <td colspan="4" style="text-align:center;">
+                    <div style="display:flex; justify-content:center; gap:8px; margin-top:10px;">
+                        <a th:each="i : ${#numbers.sequence(1, pages)}"
+                           th:href="@{/(page=${i} - 1,size=5)}"
+                           th:text="${i}"
+                           th:style="${(i - 1) == actuelPage}?
+                           'text-decoration:none; padding:6px 12px; border:1px solid #1976d2; border-radius:4px; color:#ffff; font-weight:bold; background-color: blue'
+                           :'text-decoration:none; padding:6px 12px; border:1px solid #1976d2; border-radius:4px; color:#1976d2; font-weight:bold;'"
+                        >
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            </tfoot>
+        </table>
+    </div>
+</div>
+</body>
+</html>
